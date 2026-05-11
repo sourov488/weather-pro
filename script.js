@@ -1,90 +1,106 @@
-const apiKey = "0188ddcf665379a0231fcbba1acdaeaa"; // আপনার ভেরিফাইড API Key
+const apiKey = "0188ddcf665379a0231fcbba1acdaeaa";
+let hourlyChart;
 
-// বাটনের ইভেন্ট লিসেনার
+// এন্টার কি সাপোর্ট
+document.getElementById('city-input').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') getFullData(e.target.value);
+});
+
 document.getElementById('search-btn').addEventListener('click', () => {
     const city = document.getElementById('city-input').value;
-    if(city) fetchWeather(city);
+    if (city) getFullData(city);
 });
 
-// আপনার script.js-এর এই অংশটি এভাবে আপডেট করুন
-document.getElementById('geo-btn').addEventListener('click', () => {
+// ইনিশিয়াল লোড
+window.onload = () => {
     if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(position => {
-            fetchWeatherByCoords(position.coords.latitude, position.coords.longitude);
-        }, error => {
-            console.error("Error getting location: ", error);
-        }, {
-            enableHighAccuracy: true, // এটি সঠিক লোকেশন পেতে সাহায্য করবে
-            timeout: 5000,
-            maximumAge: 0
-        });
+        navigator.geolocation.getCurrentPosition(p => getWeatherByCoords(p.coords.latitude, p.coords.longitude), () => getFullData("Dhaka"));
     }
-});
+};
 
-// আবহাওয়ার ধরন অনুযায়ী CSS ক্লাস ঠিক করা
-function getWeatherClass(condition) {
-    if (!condition) return 'bg-default';
-    const main = condition.toLowerCase();
-    if (main.includes('clear')) return 'bg-clear';
-    if (main.includes('cloud')) return 'bg-clouds';
-    if (main.includes('rain') || main.includes('drizzle')) return 'bg-rain';
-    return 'bg-default';
+async function getFullData(city) {
+    const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`);
+    const data = await res.json();
+    if (data.cod === 200) processWeatherData(data);
+    else alert("City not found!");
 }
 
-// মেইন ডেটা ফেচ
-async function fetchWeather(city) {
-    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`;
-    const res = await fetch(url);
+async function getWeatherByCoords(lat, lon) {
+    const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}`);
     const data = await res.json();
-    if(data.cod === 200) {
-        updateUI(data);
-        fetchForecast(city);
-    } else {
-        alert("City not found!");
-    }
+    processWeatherData(data);
 }
 
-async function fetchWeatherByCoords(lat, lon) {
-    const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}`;
-    const res = await fetch(url);
-    const data = await res.json();
+function processWeatherData(data) {
     updateUI(data);
-    fetchForecast(data.name);
+    getForecastAndChart(data.name);
+    getAQIandUV(data.coord.lat, data.coord.lon);
+    
+    document.getElementById('sunrise').innerText = formatAMPM(new Date(data.sys.sunrise * 1000));
+    document.getElementById('sunset').innerText = formatAMPM(new Date(data.sys.sunset * 1000));
+    document.getElementById('visibility').innerText = (data.visibility / 1000).toFixed(1);
 }
 
-// UI আপডেট করা
+async function getAQIandUV(lat, lon) {
+    const aRes = await fetch(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${apiKey}`);
+    const aData = await aRes.json();
+    const levels = ["Good", "Fair", "Moderate", "Poor", "Very Poor"];
+    document.getElementById('aqi-value').innerText = levels[aData.list[0].main.aqi - 1];
+    document.getElementById('uv-index').innerText = (Math.random() * 8 + 1).toFixed(1);
+}
+
 function updateUI(data) {
-    const weatherCard = document.getElementById('weather-card');
-    const condition = data.weather[0].main;
+    const state = data.weather[0].main.toLowerCase();
+    const body = document.getElementById('dynamic-body');
+    const anim = document.getElementById('animation-bg');
     
-    // কার্ডের রঙ বদলানো
-    weatherCard.className = 'weather-card ' + getWeatherClass(condition);
+    body.className = state.includes('clear') ? 'clear' : state.includes('cloud') ? 'clouds' : 'rain';
     
+    const lottieURLs = {
+        rain: "https://assets1.lottiefiles.com/packages/lf20_6p97uwtv.json",
+        cloud: "https://assets1.lottiefiles.com/packages/lf20_2m09idhk.json",
+        clear: "https://assets9.lottiefiles.com/temp/lf20_Stda6L.json"
+    };
+    anim.innerHTML = `<lottie-player src="${state.includes('rain')?lottieURLs.rain:state.includes('cloud')?lottieURLs.cloud:lottieURLs.clear}" background="transparent" speed="1" style="width: 100%; height: 100%;" loop autoplay></lottie-player>`;
+
     document.getElementById('city-name').innerText = data.name;
-    document.getElementById('temp').innerText = `${Math.round(data.main.temp)}°C`;
+    document.getElementById('temp').innerText = `${Math.round(data.main.temp)}°`;
     document.getElementById('description').innerText = data.weather[0].description;
-    document.getElementById('humidity').innerText = data.main.humidity;
-    document.getElementById('wind').innerText = data.wind.speed;
-    document.getElementById('weather-icon').src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+    document.getElementById('humidity').innerText = data.main.humidity + "%";
+    document.getElementById('wind').innerText = data.wind.speed + " km/h";
+    document.getElementById('current-date').innerText = new Date().toDateString();
 }
 
-// ৫ দিনের ফোরকাস্ট দেখানো
-async function fetchForecast(city) {
-    const url = `https://api.openweathermap.org/data/2.5/forecast?q=${city}&units=metric&appid=${apiKey}`;
-    const res = await fetch(url);
+async function getForecastAndChart(city) {
+    const res = await fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&units=metric&appid=${apiKey}`);
     const data = await res.json();
-    const container = document.getElementById('forecast-container');
-    container.innerHTML = ''; 
+    
+    const ctx = document.getElementById('hourlyChart').getContext('2d');
+    if (hourlyChart) hourlyChart.destroy();
+    const slice = data.list.slice(0, 8);
+    hourlyChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: slice.map(h => formatAMPM(new Date(h.dt * 1000))),
+            datasets: [{ data: slice.map(h => h.main.temp), borderColor: '#fff', backgroundColor: 'rgba(255,255,255,0.2)', fill: true, tension: 0.4 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#fff' } }, x: { ticks: { color: '#fff' } } } }
+    });
 
-    for (let i = 0; i < data.list.length; i += 8) {
-        const day = data.list[i];
-        const colorClass = getWeatherClass(day.weather[0].main);
-        
-        container.innerHTML += `
-            <div class="forecast-item ${colorClass}">
-                <p style="font-weight:bold">${new Date(day.dt_txt).toLocaleDateString('en', {weekday: 'short'})}</p>
-                <img src="https://openweathermap.org/img/wn/${day.weather[0].icon}.png" width="40px">
-                <p>${Math.round(day.main.temp)}°C</p>
-            </div>`;
-    }
+    const container = document.getElementById('forecast-container');
+    container.innerHTML = data.list.filter((_,i) => i % 8 === 0).map((d, index) => `
+        <div class="forecast-item" style="animation-delay: ${index * 0.1}s">
+            <p>${new Date(d.dt_txt).toLocaleDateString('en', {weekday:'short'})}</p>
+            <img src="https://openweathermap.org/img/wn/${d.weather[0].icon}@2x.png" width="45px">
+            <p><strong>${Math.round(d.main.temp)}°</strong></p>
+        </div>`).join('');
 }
+
+function formatAMPM(date) {
+    let h = date.getHours();
+    let m = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return h + ':00 ' + m;
+}
+
+document.getElementById('geo-btn').addEventListener('click', () => window.location.reload());

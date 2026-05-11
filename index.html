@@ -3,45 +3,80 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Advanced Weather Dashboard</title>
+    <title>Weather 2.0 Pro - Ultimate Dashboard</title>
+    <link rel="icon" type="image/png" href="https://openweathermap.org/img/wn/01d@2x.png">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
 </head>
-<body>
-    <div class="container">
-        <div class="search-section">
+<body id="dynamic-body">
+    <div id="animation-bg" class="animation-overlay"></div>
+
+    <div class="main-wrapper">
+        <div class="search-container">
             <div class="search-box">
-                <input type="text" id="city-input" placeholder="Search city name...">
-                <button id="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
-            </div>
-            <button id="geo-btn" title="Use My Location"><i class="fa-solid fa-location-crosshairs"></i></button>
-        </div>
-
-        <div id="weather-card" class="weather-card bg-default">
-            <h2 id="city-name">Find Your City</h2>
-            <div id="main-icon-container">
-                <img id="weather-icon" src="" alt="">
-            </div>
-            <h1 id="temp">--°C</h1>
-            <p id="description">Weather snapshot</p>
-            
-            <div class="weather-metrics">
-                <div class="metric">
-                    <i class="fa-solid fa-droplet"></i>
-                    <p>Humidity: <span id="humidity">--</span>%</p>
-                </div>
-                <div class="metric">
-                    <i class="fa-solid fa-wind"></i>
-                    <p>Wind: <span id="wind">--</span> km/h</p>
-                </div>
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="city-input" placeholder="Search city (Press Enter)..." autocomplete="off">
+                <button id="search-btn">Search</button>
+                <button id="geo-btn" title="Current Location"><i class="fa-solid fa-location-crosshairs"></i></button>
             </div>
         </div>
 
-        <h3 class="section-title">5-Day Forecast</h3>
-        <div id="forecast-container" class="forecast-container">
+        <div id="search-history" class="history-tags"></div>
+
+        <div class="dashboard-grid">
+            <div id="weather-card" class="glass-card main-display">
+                <div class="header-info">
+                    <h2 id="city-name">Initializing...</h2>
+                    <p id="current-date"></p>
+                </div>
+                <div class="focus-section">
+                    <h1 id="temp">--°</h1>
+                    <p id="description">Ready to fetch data</p>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-box"><i class="fa-solid fa-wind"></i><p id="wind">--</p><span>Wind</span></div>
+                    <div class="metric-box"><i class="fa-solid fa-droplet"></i><p id="humidity">--</p><span>Humidity</span></div>
+                    <div class="metric-box"><i class="fa-solid fa-mask-face"></i><p id="aqi-value">--</p><span>AQI</span></div>
+                </div>
             </div>
+
+            <div class="right-column">
+                <div class="glass-card chart-container">
+                    <h3 class="label">Temperature Trend</h3>
+                    <div class="canvas-wrapper"><canvas id="hourlyChart"></canvas></div>
+                </div>
+                
+                <div class="advanced-metrics-grid">
+                    <div class="glass-card mini-card">
+                        <i class="fa-solid fa-sun"></i>
+                        <p>UV Index</p>
+                        <span id="uv-index">--</span>
+                    </div>
+                    <div class="glass-card mini-card">
+                        <i class="fa-solid fa-eye"></i>
+                        <p>Visibility</p>
+                        <span id="visibility">--</span> km
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-grid">
+            <div class="glass-card astronomy-card">
+                <h3 class="label">Daylight Cycle</h3>
+                <div class="sun-times">
+                    <div><i class="fa-solid fa-mountain-sun"></i><p>Sunrise</p><span id="sunrise">--</span></div>
+                    <div><i class="fa-solid fa-mountain-city"></i><p>Sunset</p><span id="sunset">--</span></div>
+                </div>
+            </div>
+            <div class="forecast-section-wrapper">
+                <h3 class="label section-title">5-DAY OUTLOOK</h3>
+                <div id="forecast-container" class="forecast-row"></div>
+            </div>
+        </div>
     </div>
-
     <script src="script.js"></script>
 </body>
 </html>
