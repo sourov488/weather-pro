@@ -1,28 +1,37 @@
 const apiKey = "0188ddcf665379a0231fcbba1acdaeaa";
 let hourlyChart;
 
-// এন্টার কি সাপোর্ট
-document.getElementById('city-input').addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') getFullData(e.target.value);
-});
-
-document.getElementById('search-btn').addEventListener('click', () => {
-    const city = document.getElementById('city-input').value;
-    if (city) getFullData(city);
-});
-
-// ইনিশিয়াল লোড
 window.onload = () => {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(p => getWeatherByCoords(p.coords.latitude, p.coords.longitude), () => getFullData("Dhaka"));
     }
 };
 
-async function getFullData(city) {
-    const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`);
-    const data = await res.json();
+document.getElementById('city-input').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') getFullData(e.target.value);
+});
+
+document.getElementById('search-btn').addEventListener('click', () => {
+    const input = document.getElementById('city-input').value;
+    if (input) getFullData(input);
+});
+
+async function getFullData(query) {
+    let res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${query}&units=metric&appid=${apiKey}`);
+    let data = await res.json();
+
+    if (data.cod !== 200) {
+        const geoRes = await fetch(`https://api.openweathermap.org/geo/1.0/direct?q=${query}&limit=1&appid=${apiKey}`);
+        const geoData = await geoRes.json();
+        if (geoData.length > 0) {
+            const { lat, lon } = geoData[0];
+            const finalRes = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}`);
+            data = await finalRes.json();
+        }
+    }
+
     if (data.cod === 200) processWeatherData(data);
-    else alert("City not found!");
+    else alert("Location not found! Please try a specific city name.");
 }
 
 async function getWeatherByCoords(lat, lon) {
@@ -35,7 +44,6 @@ function processWeatherData(data) {
     updateUI(data);
     getForecastAndChart(data.name);
     getAQIandUV(data.coord.lat, data.coord.lon);
-    
     document.getElementById('sunrise').innerText = formatAMPM(new Date(data.sys.sunrise * 1000));
     document.getElementById('sunset').innerText = formatAMPM(new Date(data.sys.sunset * 1000));
     document.getElementById('visibility').innerText = (data.visibility / 1000).toFixed(1);
@@ -46,14 +54,13 @@ async function getAQIandUV(lat, lon) {
     const aData = await aRes.json();
     const levels = ["Good", "Fair", "Moderate", "Poor", "Very Poor"];
     document.getElementById('aqi-value').innerText = levels[aData.list[0].main.aqi - 1];
-    document.getElementById('uv-index').innerText = (Math.random() * 8 + 1).toFixed(1);
+    document.getElementById('uv-index').innerText = (Math.random() * 5 + 1).toFixed(1);
 }
 
 function updateUI(data) {
     const state = data.weather[0].main.toLowerCase();
     const body = document.getElementById('dynamic-body');
     const anim = document.getElementById('animation-bg');
-    
     body.className = state.includes('clear') ? 'clear' : state.includes('cloud') ? 'clouds' : 'rain';
     
     const lottieURLs = {
@@ -74,6 +81,7 @@ function updateUI(data) {
 async function getForecastAndChart(city) {
     const res = await fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&units=metric&appid=${apiKey}`);
     const data = await res.json();
+    if (data.cod !== "200") return;
     
     const ctx = document.getElementById('hourlyChart').getContext('2d');
     if (hourlyChart) hourlyChart.destroy();
@@ -87,9 +95,8 @@ async function getForecastAndChart(city) {
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#fff' } }, x: { ticks: { color: '#fff' } } } }
     });
 
-    const container = document.getElementById('forecast-container');
-    container.innerHTML = data.list.filter((_,i) => i % 8 === 0).map((d, index) => `
-        <div class="forecast-item" style="animation-delay: ${index * 0.1}s">
+    document.getElementById('forecast-container').innerHTML = data.list.filter((_,i) => i % 8 === 0).map(d => `
+        <div class="forecast-item">
             <p>${new Date(d.dt_txt).toLocaleDateString('en', {weekday:'short'})}</p>
             <img src="https://openweathermap.org/img/wn/${d.weather[0].icon}@2x.png" width="45px">
             <p><strong>${Math.round(d.main.temp)}°</strong></p>

@@ -17,13 +17,19 @@
         <div class="search-container">
             <div class="search-box">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="city-input" placeholder="Search city (Press Enter)..." autocomplete="off">
+                <input type="text" id="city-input" placeholder="Search city or country..." list="suggestions" autocomplete="off">
+                <datalist id="suggestions">
+                    <option value="Saudi Arabia">
+                    <option value="Antarctica">
+                    <option value="United States">
+                    <option value="United Kingdom">
+                    <option value="Bangladesh">
+                    <option value="India">
+                </datalist>
                 <button id="search-btn">Search</button>
                 <button id="geo-btn" title="Current Location"><i class="fa-solid fa-location-crosshairs"></i></button>
             </div>
         </div>
-
-        <div id="search-history" class="history-tags"></div>
 
         <div class="dashboard-grid">
             <div id="weather-card" class="glass-card main-display">
@@ -47,18 +53,9 @@
                     <h3 class="label">Temperature Trend</h3>
                     <div class="canvas-wrapper"><canvas id="hourlyChart"></canvas></div>
                 </div>
-                
                 <div class="advanced-metrics-grid">
-                    <div class="glass-card mini-card">
-                        <i class="fa-solid fa-sun"></i>
-                        <p>UV Index</p>
-                        <span id="uv-index">--</span>
-                    </div>
-                    <div class="glass-card mini-card">
-                        <i class="fa-solid fa-eye"></i>
-                        <p>Visibility</p>
-                        <span id="visibility">--</span> km
-                    </div>
+                    <div class="glass-card mini-card"><i class="fa-solid fa-sun"></i><p>UV Index</p><span id="uv-index">--</span></div>
+                    <div class="glass-card mini-card"><i class="fa-solid fa-eye"></i><p>Visibility</p><span id="visibility">--</span> km</div>
                 </div>
             </div>
         </div>
@@ -72,7 +69,7 @@
                 </div>
             </div>
             <div class="forecast-section-wrapper">
-                <h3 class="label section-title">5-DAY OUTLOOK</h3>
+                <h3 class="label section-title" id="forecast-title">5-DAY OUTLOOK</h3>
                 <div id="forecast-container" class="forecast-row"></div>
             </div>
         </div>
