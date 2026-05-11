@@ -1,0 +1,81 @@
+/* বেসিক রিসেট */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background: #f0f2f5;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.container { width: 100%; max-width: 500px; }
+
+/* সার্চ এবং লোকেশন সেকশন */
+.search-section {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.search-box {
+    flex: 1;
+    display: flex;
+    background: white;
+    border-radius: 50px;
+    padding: 5px 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.search-box input {
+    width: 100%;
+    border: none;
+    outline: none;
+    padding: 10px;
+    font-size: 16px;
+}
+
+#search-btn, #geo-btn {
+    background: #28282F; /* থিম এক্সেন্ট */
+    color: white;
+    border: none;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#search-btn:hover, #geo-btn:hover { background: #38bdf8; transform: scale(1.1); }
+
+/* মেইন কার্ড ডিজাইন */
+.weather-card {
+    padding: 40px 30px;
+    border-radius: 25px;
+    text-align: center;
+    color: white;
+    margin-bottom: 30px;
+    transition: 0.5s ease-in-out;
+}
+
+/* আবহাওয়ার ধরন অনুযায়ী রঙ বদলানো */
+.bg-clear { background: linear-gradient(135deg, #fca5a5, #ff7e5f) !important; color: white; } /* রোদেলা */
+.bg-clouds { background: linear-gradient(135deg, #606c88, #3f4c6b) !important; color: white; } /* মেঘলা */
+.bg-rain { background: linear-gradient(135deg, #004e92, #000428) !important; color: white; } /* বৃষ্টি */
+.bg-default { background: #28282F !important; color: white; } /* ডিফল্ট ডার্ক */
+
+#temp { font-size: 80px; font-weight: bold; margin: 10px 0; }
+.weather-metrics { display: flex; justify-content: space-around; margin-top: 30px; }
+.metric p { font-size: 14px; opacity: 0.9; }
+
+/* ৫ দিনের ফোরকাস্ট কার্ডস */
+.section-title { margin-bottom: 15px; color: #28282F; text-align: center; }
+.forecast-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; }
+
+.forecast-item {
+    padding: 15px 10px;
+    border-radius: 15px;
+    text-align: center;
+    font-size: 14px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Weather Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="city-input" placeholder="Search city name...">
+                <button id="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+            <button id="geo-btn" title="Use My Location"><i class="fa-solid fa-location-crosshairs"></i></button>
+        </div>
+
+        <div id="weather-card" class="weather-card bg-default">
+            <h2 id="city-name">Find Your City</h2>
+            <div id="main-icon-container">
+                <img id="weather-icon" src="" alt="">
+            </div>
+            <h1 id="temp">--°C</h1>
+            <p id="description">Weather snapshot</p>
+            
+            <div class="weather-metrics">
+                <div class="metric">
+                    <i class="fa-solid fa-droplet"></i>
+                    <p>Humidity: <span id="humidity">--</span>%</p>
+                </div>
+                <div class="metric">
+                    <i class="fa-solid fa-wind"></i>
+                    <p>Wind: <span id="wind">--</span> km/h</p>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="section-title">5-Day Forecast</h3>
+        <div id="forecast-container" class="forecast-container">
+            </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
